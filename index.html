@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic-Tac-Toe Web Application</title>
+<style>
+  :root {
+    --bg:#201e26;
+    --panel:#2b2730;
+    --accent:#3fe0c9;
+    --muted:#bfc3cc;
+    --btn:#36343b;
+    --btn-hover:#3f3d44;
+  }
+
+  body {
+    margin:0;
+    font-family:"Inter","Segoe UI",sans-serif;
+    background:radial-gradient(circle at 80% 20%,rgba(63,224,201,0.05),transparent 60%),var(--bg);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    height:100vh;
+  }
+
+  .wrapper {
+    max-width:420px;
+    width:90%;
+    background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);
+    border-radius:14px;
+    padding:24px;
+    box-shadow:0 8px 24px rgba(0,0,0,0.5);
+    text-align:center;
+  }
+
+  h1 {
+    margin:6px 0 20px;
+    font-size:28px;
+    color:var(--accent);
+  }
+
+  .board {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+    margin-bottom:20px;
+  }
+
+  .cell {
+    width:100px;
+    height:100px;
+    background:var(--btn);
+    border-radius:10px;
+    font-size:46px;
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    transition:background 0.1s ease, transform 0.1s;
+  }
+  .cell:hover { background:var(--btn-hover); transform:scale(1.05); }
+  .cell.disabled { pointer-events:none; opacity:0.6; }
+
+  .status {
+    font-size:18px;
+    margin-bottom:16px;
+    min-height:24px;
+  }
+
+  .controls button {
+    background:var(--accent);
+    border:none;
+    color:#061018;
+    font-weight:700;
+    padding:10px 16px;
+    margin:4px;
+    border-radius:8px;
+    cursor:pointer;
+    transition:opacity 0.15s ease;
+  }
+  .controls button:hover { opacity:0.85; }
+
+  .mode-toggle {
+    background:none;
+    border:1px solid var(--accent);
+    color:var(--accent);
+  }
+
+  footer {
+    margin-top:12px;
+    font-size:12px;
+    color:rgba(255,255,255,0.4);
+  }
+
+  @media(max-width:380px){
+    .cell{width:80px;height:80px;font-size:38px;}
+  }
+</style>
+</head>
+<body>
+  <div class="wrapper">
+    <h1>Task 03 – Tic-Tac-Toe Web App</h1>
+    <div class="status" id="status">Player X turn</div>
+
+    <div class="board" id="board"></div>
+
+    <div class="controls">
+      <button id="resetBtn">Reset</button>
+      <button class="mode-toggle" id="modeBtn">Mode: 2 Players</button>
+    </div>
+
+    <footer>SkillCraft Technology</footer>
+  </div>
+
+<script>
+(() => {
+  const boardEl = document.getElementById("board");
+  const statusEl = document.getElementById("status");
+  const resetBtn = document.getElementById("resetBtn");
+  const modeBtn = document.getElementById("modeBtn");
+
+  let board = Array(9).fill("");
+  let current = "X";
+  let gameOver = false;
+  let vsComputer = false;
+
+  const winningCombos = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+
+  function renderBoard(){
+    boardEl.innerHTML = "";
+    board.forEach((val,i)=>{
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      cell.textContent = val;
+      if(val) cell.classList.add("disabled");
+      cell.addEventListener("click",()=>handleMove(i));
+      boardEl.appendChild(cell);
+    });
+  }
+
+  function handleMove(i){
+    if(gameOver || board[i]) return;
+    board[i] = current;
+    renderBoard();
+    if(checkWin(current)){
+      statusEl.textContent = `Player ${current} wins!`;
+      gameOver = true;
+      return;
+    }
+    if(board.every(c=>c)){
+      statusEl.textContent = "It's a Draw!";
+      gameOver = true;
+      return;
+    }
+    current = current==="X" ? "O" : "X";
+    statusEl.textContent = `Player ${current} turn`;
+    if(vsComputer && current==="O" && !gameOver){
+      setTimeout(computerMove,400);
+    }
+  }
+
+  function computerMove(){
+    const empty = board.map((v,i)=>v?null:i).filter(v=>v!==null);
+    if(empty.length===0) return;
+    const move = empty[Math.floor(Math.random()*empty.length)];
+    handleMove(move);
+  }
+
+  function checkWin(player){
+    return winningCombos.some(combo => combo.every(i => board[i] === player));
+  }
+
+  function reset(){
+    board = Array(9).fill("");
+    current = "X";
+    gameOver = false;
+    statusEl.textContent = "Player X turn";
+    renderBoard();
+  }
+
+  resetBtn.addEventListener("click", reset);
+
+  modeBtn.addEventListener("click", () => {
+    vsComputer = !vsComputer;
+    modeBtn.textContent = vsComputer ? "Mode: Vs Computer" : "Mode: 2 Players";
+    reset();
+  });
+
+  renderBoard();
+})();
+</script>
+</body>
+</html>
